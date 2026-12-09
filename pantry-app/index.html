@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pantry Keeper</title>
+<meta name="theme-color" content="#1f4d3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="claude:search" content="A home grocery stock tracker. Add pantry items with quantity, minimum level, expiry and daily use, tap to update stock, and get an automatic shopping list with a prompt for when to go to the shop. Similar to a pantry inventory or kitchen stock app.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f1;--card:#fff;--ink:#1b2421;--mute:#5d6b65;--line:#dbe3dd;--pine:#1f4d3a;--onpine:#fff;--gold:#e8a317;--red:#c2362b;--redbg:#fbe9e7;--amber:#8a5a00;--amberbg:#fff3d6;--okbg:#e3f1e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a17;--card:#1a2420;--ink:#e8efeb;--mute:#9aaba3;--line:#2b3a34;--pine:#5fbf93;--onpine:#0e1a14;--gold:#f0b53a;--red:#ff8b7f;--redbg:#3a1f1c;--amber:#f0c26a;--amberbg:#3a2e12;--okbg:#1b3328}}
+:root[data-theme="dark"]{--bg:#121a17;--card:#1a2420;--ink:#e8efeb;--mute:#9aaba3;--line:#2b3a34;--pine:#5fbf93;--onpine:#0e1a14;--gold:#f0b53a;--red:#ff8b7f;--redbg:#3a1f1c;--amber:#f0c26a;--amberbg:#3a2e12;--okbg:#1b3328}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+h1{font:700 30px/1.1 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 4px;color:var(--pine)}
+.sub{color:var(--mute);margin:0 0 16px}
+.banner{border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--okbg)}
+.banner.go{background:var(--pine);color:var(--onpine)}
+.banner b{font:700 18px "Bricolage Grotesque",Figtree,sans-serif;display:block}
+.banner small{opacity:.85}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--pine);color:var(--onpine);border-color:var(--pine)}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.tools input{flex:2}.tools select{flex:1}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.item.bad{border-left:5px solid var(--red)}.item.warn{border-left:5px solid var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.name{font-weight:600}.meta{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--amberbg);color:var(--amber)}
+.chip.r{background:var(--redbg);color:var(--red)}.chip.e{background:var(--pine);color:var(--onpine)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;line-height:1}
+.qty span{min-width:64px;text-align:center;font-weight:600}
+.link{background:none;border:0;color:var(--pine);font-weight:600;padding:4px 2px;text-decoration:underline}
+.link.d{color:var(--red)}
+.btn{background:var(--pine);color:var(--onpine);border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--gold);color:#1b2421;border:0;border-radius:99px;padding:14px 20px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.empty{text-align:center;color:var(--mute);padding:36px 12px}
+.group h2{font:700 17px "Bricolage Grotesque",Figtree,sans-serif;margin:18px 0 8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font:700 22px "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 12px;color:var(--pine)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+label input,label select{margin-top:3px;color:var(--ink)}
+.full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink)}.chk input{width:auto}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){.banner.go{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.6}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Pantry Keeper</h1>
+<p class="sub">Know what’s at home and when to shop.</p>
+<div id="banner" class="banner"></div>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="t-pantry" aria-selected="true">Pantry</button>
+<button class="tab" role="tab" id="t-list" aria-selected="false">Shopping list</button>
+</div>
+<div id="v-pantry">
+<div class="tools"><input id="q" placeholder="Search items" aria-label="Search items"><select id="cf" aria-label="Filter by category"></select></div>
+<div id="items"></div>
+</div>
+<div id="v-list" hidden></div>
+</main>
+<button class="fab" id="add">+ Add item</button>
+
+<div class="modal" id="modal"><div class="sheet" role="dialog" aria-labelledby="mt">
+<h2 id="mt">Add item</h2>
+<div class="grid">
+<label class="full">Item name<input id="f-name" placeholder="e.g. Rice"></label>
+<label>Category<select id="f-cat"></select></label>
+<label>Unit<select id="f-unit"><option>kg</option><option>litre</option><option>packet</option><option>pieces</option><option>bottle</option></select></label>
+<label>In stock now<input id="f-qty" type="number" min="0" step="any" value="1"></label>
+<label>Low-stock level<input id="f-min" type="number" min="0" step="any" value="1"></label>
+<label>Usual buy quantity<input id="f-buy" type="number" min="0" step="any" value="2"></label>
+<label>Used per day (optional)<input id="f-daily" type="number" min="0" step="any" placeholder="e.g. 0.25"></label>
+<label>Expiry date (optional)<input id="f-exp" type="date"></label>
+<label>Preferred shop<input id="f-shop" placeholder="e.g. Supermarket"></label>
+<label class="chk full"><input id="f-ess" type="checkbox"> Essential item (alert me earlier)</label>
+</div>
+<div id="err" class="meta" style="color:var(--red);margin-top:8px"></div>
+<div class="acts"><button class="btn ghost" id="cancel">Cancel</button><button class="btn" id="save">Save item</button></div>
+</div></div>
+
+<script>
+const CATS=["Grains","Dairy","Vegetables","Spices","Snacks","Cleaning","Toiletries","Other"];
+const KEY="pantry-keeper-v1";
+let items=[],editId=null,view="pantry";
+const $=id=>document.getElementById(id);
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function dayStr(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+items=load()||[
+{id:1,name:"Rice",cat:"Grains",unit:"kg",qty:2,min:3,buy:10,exp:"",ess:true,shop:"Supermarket",daily:0.5},
+{id:2,name:"Milk",cat:"Dairy",unit:"litre",qty:1,min:1,buy:3,exp:dayStr(2),ess:true,shop:"Milma booth",daily:1},
+{id:3,name:"Coconut oil",cat:"Other",unit:"litre",qty:2,min:1,buy:2,exp:"",ess:true,shop:"Supermarket",daily:0.05},
+{id:4,name:"Tomato",cat:"Vegetables",unit:"kg",qty:1,min:0.5,buy:2,exp:"",ess:false,shop:"Vegetable vendor",daily:0.3},
+{id:5,name:"Turmeric powder",cat:"Spices",unit:"packet",qty:3,min:1,buy:2,exp:"",ess:false,shop:"Supermarket",daily:0}
+];
+function status(i){
+const r=[];
+if(i.qty<=i.min)r.push({t:i.qty<=0?"Finished":"Low stock",s:"r"});
+if(i.exp){const d=Math.round((new Date(i.exp+"T00:00:00")-new Date(dayStr(0)+"T00:00:00"))/864e5);
+if(d<0)r.push({t:"Expired",s:"r"});else if(d<=3)r.push({t:d==0?"Expires today":"Expires in "+d+"d",s:"w"});}
+if(i.daily>0&&i.qty>i.min){const left=i.qty/i.daily;if(left<(i.ess?5:3))r.push({t:"Runs out in ~"+Math.max(1,Math.round(left))+"d",s:"w"});}
+return r;
+}
+const need=i=>status(i).length>0;
+const sugg=i=>Math.max(i.buy||0,Math.ceil((i.min*2-i.qty)*10)/10,1);
+const fmt=n=>Math.round(n*100)/100;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderBanner(){
+const l=items.filter(need),ess=l.filter(i=>i.ess&&status(i).some(s=>s.s=="r"||s.t.startsWith("Runs")));
+const b=$("banner");
+if(ess.length||l.length>=5){
+b.className="banner go";
+b.innerHTML="<div><b>Time to go shopping</b><small>"+(ess.length?ess.map(i=>esc(i.name)).join(", ")+" "+(ess.length>1?"are":"is")+" running out. ":"")+l.length+" item"+(l.length>1?"s":"")+" on your list.</small></div><button class='btn ghost' style='color:inherit;border-color:currentColor' id='bgo'>View list</button>";
+$("bgo").onclick=()=>setView("list");
+}else{
+b.className="banner";
+b.innerHTML="<div><b>"+(l.length?"Not urgent yet":"You’re stocked up")+"</b><small>"+(l.length?l.length+" item"+(l.length>1?"s":"")+" low. Shop when you reach 5 or an essential runs out.":"Nothing needs buying right now.")+"</small></div>";
+}
+}
+function renderPantry(){
+const q=$("q").value.trim().toLowerCase(),c=$("cf").value;
+const arr=items.filter(i=>(!q||i.name.toLowerCase().includes(q))&&(!c||i.cat==c))
+.sort((a,b)=>(need(b)-need(a))||a.name.localeCompare(b.name));
+$("items").innerHTML=arr.length?arr.map(i=>{
+const st=status(i),cls=st.some(s=>s.s=="r")?"bad":st.length?"warn":"";
+return `<div class="item ${cls}"><div class="row"><div><div class="name">${esc(i.name)}</div><div class="meta">${i.cat}${i.shop?" • "+esc(i.shop):""}</div></div>
+<div class="qty"><button data-d="-1" data-id="${i.id}" aria-label="Use one ${esc(i.name)}">−</button><span>${fmt(i.qty)} ${i.unit}</span><button data-d="1" data-id="${i.id}" aria-label="Add one ${esc(i.name)}">+</button></div></div>
+<div class="chips">${i.ess?'<span class="chip e">Essential</span>':""}${st.map(s=>`<span class="chip ${s.s=="r"?"r":""}">${s.t}</span>`).join("")}
+<span style="flex:1"></span><button class="link" data-edit="${i.id}">Edit</button><button class="link d" data-del="${i.id}">${delId==i.id?"Tap again to delete":"Delete"}</button></div></div>`}).join("")
+:`<div class="empty">No items yet. Tap “Add item” to start your pantry.</div>`;
+}
+function renderList(){
+const l=items.filter(need);
+if(!l.length){$("v-list").innerHTML=`<div class="empty">Your list is empty. Items appear here when stock is low, expiring or about to run out.</div>`;return}
+const g={};l.forEach(i=>{(g[i.shop||"Any shop"]=g[i.shop||"Any shop"]||[]).push(i)});
+$("v-list").innerHTML=Object.keys(g).sort().map(s=>`<div class="group"><h2>${esc(s)}</h2>`+g[s].map(i=>`<div class="item"><div class="row"><div><div class="name">${esc(i.name)}</div><div class="meta">Buy about ${fmt(sugg(i))} ${i.unit} • ${status(i).map(x=>x.t).join(", ")}</div></div><button class="btn" data-buy="${i.id}">Bought</button></div></div>`).join("")+"</div>").join("");
+}
+let delId=null;
+function render(){renderBanner();renderPantry();renderList();
+$("t-list").textContent="Shopping list ("+items.filter(need).length+")"}
+function setView(v){view=v;$("v-pantry").hidden=v!="pantry";$("v-list").hidden=v!="list";
+$("t-pantry").setAttribute("aria-selected",v=="pantry");$("t-list").setAttribute("aria-selected",v=="list");$("add").style.display=v=="pantry"?"":"none"}
+function openForm(i){
+editId=i?i.id:null;$("mt").textContent=i?"Edit item":"Add item";$("err").textContent="";
+const v=i||{name:"",cat:"Grains",unit:"kg",qty:1,min:1,buy:2,daily:"",exp:"",shop:"",ess:false};
+$("f-name").value=v.name;$("f-cat").value=v.cat;$("f-unit").value=v.unit;$("f-qty").value=v.qty;$("f-min").value=v.min;$("f-buy").value=v.buy;$("f-daily").value=v.daily||"";$("f-exp").value=v.exp||"";$("f-shop").value=v.shop||"";$("f-ess").checked=!!v.ess;
+$("modal").classList.add("open");$("f-name").focus();
+}
+function closeForm(){$("modal").classList.remove("open")}
+$("add").onclick=()=>openForm();
+$("cancel").onclick=closeForm;
+$("modal").onclick=e=>{if(e.target.id=="modal")closeForm()};
+$("save").onclick=()=>{
+const name=$("f-name").value.trim();
+if(!name){$("err").textContent="Enter an item name.";return}
+const n=id=>Math.max(0,parseFloat($(id).value)||0);
+const o={name,cat:$("f-cat").value,unit:$("f-unit").value,qty:n("f-qty"),min:n("f-min"),buy:n("f-buy"),daily:n("f-daily"),exp:$("f-exp").value,shop:$("f-shop").value.trim(),ess:$("f-ess").checked};
+if(editId){Object.assign(items.find(i=>i.id==editId),o)}else{items.push({id:Date.now(),...o})}
+save();closeForm();render();
+};
+document.addEventListener("click",e=>{
+const t=e.target,d=t.dataset;
+if(d.d){const i=items.find(x=>x.id==d.id);i.qty=Math.max(0,fmt(i.qty+(+d.d)*(i.unit=="kg"||i.unit=="litre"?0.5:1)));save();render()}
+else if(d.edit){openForm(items.find(x=>x.id==d.edit))}
+else if(d.del){if(delId==d.del){items=items.filter(x=>x.id!=d.del);delId=null;save()}else delId=d.del;render()}
+else if(d.buy){const i=items.find(x=>x.id==d.buy);i.qty=fmt(i.qty+sugg(i));if(i.exp&&status(i).some(s=>s.t.startsWith("Exp")))i.exp="";save();render()}
+else if(delId){delId=null;renderPantry()}
+});
+$("t-pantry").onclick=()=>setView("pantry");$("t-list").onclick=()=>setView("list");
+$("q").oninput=renderPantry;$("cf").onchange=renderPantry;
+$("cf").innerHTML='<option value="">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
+$("f-cat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
